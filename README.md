@@ -66,3 +66,72 @@ This repository documents a defensive Web Security Review conducted against an a
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Permissions-Policy: payment=(self)
+
+
+## Recommended Remediation
+
+The following security improvements are recommended to strengthen the application's security posture:
+
+1. **Restrict Cross-Origin Resource Sharing (CORS):** Configure the `Access-Control-Allow-Origin` header to allow only explicitly trusted domains instead of using the wildcard (`*`). This prevents unauthorized origins from accessing application resources.
+
+2. **Implement Content Security Policy (CSP):** Configure a strict Content-Security-Policy (CSP) header to mitigate Cross-Site Scripting (XSS) attacks and prevent unauthorized script execution.
+
+3. **Enforce HTTPS and HSTS:** Serve the application exclusively over HTTPS and enable HTTP Strict Transport Security (HSTS) to ensure secure communication and prevent protocol downgrade attacks.
+
+---
+
+## Finding 04: API Input & Error-Handling Verification
+
+**Affected Component:** Product Search Endpoint  
+**Endpoint:** `http://localhost:3000/rest/products/search?q='`  
+**Severity:** Informational (Baseline Check)
+
+### Description
+
+The Product Search API endpoint was tested by submitting a single-quote (`'`) character as an input parameter to evaluate its input handling and error-management behavior.
+
+The endpoint returned a structured JSON response without exposing raw database error messages, SQLite errors, or server-side stack traces.
+
+### Evidence
+
+**Request:**
+```http
+GET /rest/products/search?q=' HTTP/1.1
+Host: localhost:3000
+```
+
+**Observed Response:**
+```json
+{
+  "status": "success",
+  "data": []
+}
+```
+
+### Security Impact
+
+The application handled the test input gracefully and returned a structured JSON response. No internal database error messages or server stack traces were exposed to the client during this baseline check.
+
+This observation indicates appropriate error handling for the tested input. However, a single test does not establish that all API endpoints are protected against SQL injection or other input-related vulnerabilities.
+
+### Recommended Remediation
+
+1. Continue enforcing centralized and consistent error handling across all REST API endpoints.
+2. Ensure internal database errors, exception details, and server stack traces are logged securely on the server side and never exposed to clients.
+3. Return generic, structured error messages to clients without revealing sensitive implementation details.
+4. Implement server-side input validation and parameterized SQL queries to reduce the risk of SQL injection.
+5. Conduct periodic API security testing to verify consistent input validation and error-handling behavior across all endpoints.
+
+---
+
+## 5. Authorization Disclaimer
+
+All security testing documented in this repository was conducted strictly against a self-hosted, intentionally vulnerable local Docker instance of OWASP Juice Shop running at:
+
+`http://localhost:3000`
+
+No third-party applications, external infrastructure, production environments, or systems belonging to other individuals or organizations were targeted.
+
+All testing activities were performed within an authorized, isolated lab environment for educational purposes, security assessment practice, and vulnerability identification.
+
+The findings and recommendations documented in this repository are intended to demonstrate security testing methodologies and promote secure application development practices.
